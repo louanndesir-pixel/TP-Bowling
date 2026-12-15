@@ -8,94 +8,128 @@ import org.junit.jupiter.api.Test;
 
 class SinglePlayerGameTest {
 
-	private PartieMonoJoueur partie;
+    private PartieMonoJoueur partie;
 
-	@BeforeEach
-	void setUp() {
-		partie = new PartieMonoJoueur();
-	}
+    @BeforeEach
+    void setUp() {
+        partie = new PartieMonoJoueur();
+    }
 
-	/**
-	 * Si on envoie toutes les 20 boules dans la rigole, le score final est 0
-	 */
-	@Test
-	void toutDansLaRigole() {
-		lancerPlusieurs(20, 0);
-		assertEquals(0, partie.score());
-		assertTrue(partie.estTerminee());
-	}
+    /**
+     * Si on envoie toutes les 20 boules dans la rigole, le score final est 0
+     */
+    @Test
+    void toutDansLaRigole() {
+        lancerPlusieurs(20, 0);
+        assertEquals(0, partie.score());
+        assertTrue(partie.estTerminee());
+    }
 
-	@Test
-	void uneQuilleAChaqueLancer() {
-		lancerPlusieurs(20, 1);
-		assertEquals(20, partie.score());
-		assertTrue(partie.estTerminee());
-	}
+    @Test
+    void uneQuilleAChaqueLancer() {
+        lancerPlusieurs(20, 1);
+        assertEquals(20, partie.score());
+        assertTrue(partie.estTerminee());
+    }
 
-	@Test
-	void unSpare() {
-		faireUnSpare(); // 10 + 3
-		partie.enregistreLancer(3); // 3
-		assertEquals(16, partie.score());
-		assertFalse(partie.estTerminee());
-	}
+    @Test
+    void unSpare() {
+        faireUnSpare(); // 10 + 3
+        partie.enregistreLancer(3); // 3
+        assertEquals(16, partie.score());
+        assertFalse(partie.estTerminee());
+    }
 
-	@Test
-	void deuxStrikes() {
-		faireUnStrike(); // 10 + 10 + 4
-		faireUnStrike(); // 10 + 4 + 3
-		partie.enregistreLancer(4); // 4
-		partie.enregistreLancer(3); // 3
-		assertEquals((10 + 10 + 4) + (10 + 4 + 3) + 4 + 3, partie.score());
-	}
+    @Test
+    void deuxStrikes() {
+        faireUnStrike(); // 10 + 10 + 4
+        faireUnStrike(); // 10 + 4 + 3
+        partie.enregistreLancer(4); // 4
+        partie.enregistreLancer(3); // 3
+        assertEquals((10 + 10 + 4) + (10 + 4 + 3) + 4 + 3, partie.score());
+    }
 
-	@Test
-	void testOneStrike() {
-		faireUnStrike(); // 10 + 7
-		assertEquals(2, partie.numeroTourCourant(), "On doit être au tour n°2");
-		assertEquals(1, partie.numeroProchainLancer(), "On doit être à la boule n°1");
-		partie.enregistreLancer(3);
-		partie.enregistreLancer(4);
-		assertEquals(10 + 7 + 3 + 4, partie.score());
-		assertFalse(partie.estTerminee());
-	}
+    @Test
+    void testOneStrike() {
+        faireUnStrike(); // 10 + 7
+        assertEquals(2, partie.numeroTourCourant(), "On doit être au tour n°2");
+        assertEquals(1, partie.numeroProchainLancer(), "On doit être à la boule n°1");
+        partie.enregistreLancer(3);
+        partie.enregistreLancer(4);
+        assertEquals(10 + 7 + 3 + 4, partie.score());
+        assertFalse(partie.estTerminee());
+    }
 
-	@Test
-	void testPerfectGame() {
-		// 12 boules à 10 points
-		lancerPlusieurs(12, 10);
-		assertEquals(300, partie.score());
-		assertTrue(partie.estTerminee());
-	}
+    @Test
+    void testPerfectGame() {
+        // 12 boules à 10 points
+        lancerPlusieurs(12, 10);
+        assertEquals(300, partie.score());
+        assertTrue(partie.estTerminee());
+    }
 
-	@Test
-	void testTypicalGame() {
-		lancerPlusieurs(8, 3); // 6 points aux 4 1° tours -> 24
-		assertEquals(5, partie.numeroTourCourant()); // On est au tour n° 5
-		faireUnStrike(); // 10 + 10
-		faireUnSpare(); // 10 + 0
-		lancerPlusieurs(6, 0); // 0 points aux 3 tours suivants
-		lancerPlusieurs(3, 10); // 30 points au dernier tour
-		assertTrue(partie.estTerminee());
-		assertEquals(84, partie.score());
-	}
+    @Test
+    void testTypicalGame() {
+        lancerPlusieurs(8, 3); // 6 points aux 4 1° tours -> 24
+        assertEquals(5, partie.numeroTourCourant()); // On est au tour n° 5
+        faireUnStrike(); // 10 + 10
+        faireUnSpare(); // 10 + 0
+        lancerPlusieurs(6, 0); // 0 points aux 3 tours suivants
+        lancerPlusieurs(3, 10); // 30 points au dernier tour
+        assertTrue(partie.estTerminee());
+        assertEquals(84, partie.score());
+    }
 
-	// Quelques methodes utilitaires pour faciliter l'écriture des tests
-	private boolean lancerPlusieurs(int n, int quilles) {
-		boolean leTourcontinue = false;
-		for (int i = 0; i < n; i++) {
-			leTourcontinue = partie.enregistreLancer(quilles);
-		}
-		return leTourcontinue;
-	}
+    @Test
+    void spareAuDernierTour() {
+        lancerPlusieurs(18, 0); // 9 tours à 0
+        faireUnSpare(); // 7 + 3
+        assertFalse(partie.estTerminee(), "Spare au dernier tour : une boule en plus");
+        assertEquals(3, partie.numeroProchainLancer());
+        partie.enregistreLancer(5);
+        assertTrue(partie.estTerminee());
+        assertEquals(15, partie.score());
+    }
 
-	private void faireUnSpare() {
-		partie.enregistreLancer(7);
-		partie.enregistreLancer(3);
-	}
+    @Test
+    void scoreEnCoursDePartie() {
+        faireUnStrike();
+        partie.enregistreLancer(4);
+        // Le 2e lancer du tour 2 n'est pas joué : il compte pour 0
+        assertEquals((10 + 4) + 4, partie.score());
+    }
 
-	private void faireUnStrike() {
-		partie.enregistreLancer(10);
-	}
+    @Test
+    void numeroProchainLancerVautZeroEnFinDePartie() {
+        lancerPlusieurs(20, 0);
+        assertEquals(0, partie.numeroProchainLancer());
+    }
+
+    @Test
+    void lesExemplesDuSujet() {
+        // 3 strikes puis tout dans la rigole : 30 + 20 + 10 = 60
+        lancerPlusieurs(3, 10);
+        lancerPlusieurs(14, 0);
+        assertTrue(partie.estTerminee());
+        assertEquals(60, partie.score());
+    }
+
+    // Quelques methodes utilitaires pour faciliter l'écriture des tests
+    private boolean lancerPlusieurs(int n, int quilles) {
+        boolean leTourcontinue = false;
+        for (int i = 0; i < n; i++) {
+            leTourcontinue = partie.enregistreLancer(quilles);
+        }
+        return leTourcontinue;
+    }
+
+    private void faireUnSpare() {
+        partie.enregistreLancer(7);
+        partie.enregistreLancer(3);
+    }
+
+    private void faireUnStrike() {
+        partie.enregistreLancer(10);
+    }
 
 }
